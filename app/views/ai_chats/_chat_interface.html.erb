@@ -30,7 +30,15 @@
 
     // Assistant output can be steered by prompt-injected draft content, so only
     // keep inert markup: nothing that loads a URL without the user clicking.
-    const SAFE_HREF = /^(https?:|mailto:|\/(?!\/)|#)/i;
+    const SAFE_LINK_PROTOCOLS = ['http:', 'https:', 'mailto:'];
+
+    function isSafeHref(value) {
+      try {
+        return SAFE_LINK_PROTOCOLS.includes(new URL(value, window.location.href).protocol);
+      } catch (_err) {
+        return false;
+      }
+    }
 
     function sanitizedAssistantFragment(html) {
       const template = document.createElement('template');
@@ -43,7 +51,7 @@
           return;
         }
         Array.from(el.attributes).forEach((attr) => {
-          if (attr.name !== 'href' || !SAFE_HREF.test(attr.value.trim())) {
+          if (attr.name !== 'href' || !isSafeHref(attr.value)) {
             el.removeAttribute(attr.name);
           }
         });
