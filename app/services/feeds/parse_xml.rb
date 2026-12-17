@@ -5,20 +5,17 @@ module Feeds
   class ParseXml
     class UnsafeXmlError < StandardError; end
 
-    DTD_MARKER = /<!(?:DOCTYPE|ENTITY)/i
-
     def self.call(xml)
       raise UnsafeXmlError, "XML document type declarations are not allowed" if declares_dtd?(xml)
 
       Feedjira.parse(xml)
     end
 
-    # The byte scan catches plain declarations cheaply; the Nokogiri pass
-    # (no entity substitution, no DTD loading, no network) catches ones hidden
-    # behind an alternative encoding.
+    # Parsed without entity substitution, DTD loading or network access, so
+    # libxml2 resolves the declared encoding and only a real prolog DTD counts
+    # (a "<!DOCTYPE" inside CDATA does not).
     def self.declares_dtd?(xml)
       return false unless xml.is_a?(String)
-      return true if xml.b.match?(DTD_MARKER)
 
       document = Nokogiri::XML(xml, nil, nil, Nokogiri::XML::ParseOptions::DEFAULT_XML)
       document.internal_subset.present? || document.external_subset.present?

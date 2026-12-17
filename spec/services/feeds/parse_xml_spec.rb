@@ -57,9 +57,13 @@ RSpec.describe Feeds::ParseXml, type: :service do
     expect { described_class.call(xml) }.to raise_error(described_class::UnsafeXmlError)
   end
 
-  it "refuses a lowercase doctype" do
-    expect { described_class.call("<!doctype html><html></html>") }
-      .to raise_error(described_class::UnsafeXmlError)
+  it "parses a feed whose content embeds a DOCTYPE example in CDATA" do
+    xml = rss_xml.sub("<description>Body &amp; more</description>",
+                      "<description><![CDATA[<pre><!DOCTYPE html><html></html></pre>]]></description>")
+
+    feed = described_class.call(xml)
+
+    expect(feed.entries.first.summary).to include("<!DOCTYPE html>")
   end
 
   it "refuses a DTD hidden behind a UTF-16 encoding" do
