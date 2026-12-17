@@ -25,7 +25,8 @@ module OmniauthSessionHelpers
   # given mocked payload; +params+ are sent with the initiating request.
   def omniauth_sign_in(provider, payload, params: {})
     OmniAuth.config.mock_auth[provider.to_sym] = payload
-    get_with_session "/users/auth/#{provider}", params: params
+    query = params.present? ? "?#{params.to_query}" : ""
+    post_with_session "/users/auth/#{provider}#{query}"
     get_with_session "/users/auth/#{provider}/callback"
   end
 

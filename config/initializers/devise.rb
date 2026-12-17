@@ -16,14 +16,15 @@ GITHUB_OMNIAUTH_SETUP = lambda do |env|
   env["omniauth.strategy"].options[:scope] = "user:email"
   env["omniauth.strategy"].options[:client_id] = Settings::Authentication.github_key
   env["omniauth.strategy"].options[:client_secret] = Settings::Authentication.github_secret
-  env["omniauth.strategy"].options[:provider_ignores_state] = true
 end
 
 GOOGLE_OAUTH2_OMNIAUTH_SETUP = lambda do |env|
   env["omniauth.strategy"].options[:scope] = "email,profile"
   env["omniauth.strategy"].options[:client_id] = Settings::Authentication.google_oauth2_key
   env["omniauth.strategy"].options[:client_secret] = Settings::Authentication.google_oauth2_secret
-  env["omniauth.strategy"].options[:provider_ignores_state] = true
+  # Only the strategy may pick the OAuth state; never take it from the request.
+  env["omniauth.strategy"].options[:overridable_authorize_options] =
+    OmniAuth::Strategies::GoogleOauth2::AUTHORIZE_OPTIONS - [:state]
 end
 
 FACEBOOK_OMNIAUTH_SETUP = lambda do |env|
@@ -31,7 +32,6 @@ FACEBOOK_OMNIAUTH_SETUP = lambda do |env|
   env["omniauth.strategy"].options[:client_id] = Settings::Authentication.facebook_key
   env["omniauth.strategy"].options[:client_secret] = Settings::Authentication.facebook_secret
   env["omniauth.strategy"].options[:token_params][:parse] = :json
-  env["omniauth.strategy"].options[:provider_ignores_state] = true
 end
 
 APPLE_OMNIAUTH_SETUP = lambda do |env|
@@ -39,7 +39,6 @@ APPLE_OMNIAUTH_SETUP = lambda do |env|
   env["omniauth.strategy"].options[:client_id] = Settings::Authentication.apple_client_id
   env["omniauth.strategy"].options[:key_id] = Settings::Authentication.apple_key_id
   env["omniauth.strategy"].options[:pem] = Settings::Authentication.apple_pem.to_s.gsub("\\n", "\n")
-  env["omniauth.strategy"].options[:provider_ignores_state] = true
   env["omniauth.strategy"].options[:team_id] = Settings::Authentication.apple_team_id
 end
 

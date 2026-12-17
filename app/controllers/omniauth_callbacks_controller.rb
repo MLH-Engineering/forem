@@ -174,7 +174,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def callback_for(provider)
     auth_payload = request.env["omniauth.auth"]
-    cta_variant = request.env["omniauth.params"]["state"].to_s
+    cta_variant = request.env["omniauth.params"]["cta_variant"].to_s
   
     @user = Authentication::Authenticator.call(
       auth_payload,
