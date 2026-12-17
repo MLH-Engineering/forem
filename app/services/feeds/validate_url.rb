@@ -42,10 +42,10 @@ module Feeds
         raise StandardError, message
       end
 
-      Feedjira.parse(response.body)
+      Feeds::ParseXml.call(response.body)
 
       true
-    rescue Feedjira::NoParserAvailable
+    rescue Feedjira::NoParserAvailable, Feeds::ParseXml::UnsafeXmlError
       false
     rescue *NETWORK_ERRORS => e
       Rails.logger.warn("Feeds::ValidateUrl network error for #{feed_url}: #{e.class} - #{e.message}")
