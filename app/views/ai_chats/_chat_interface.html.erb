@@ -28,12 +28,39 @@
     
     let chatHistory = [];
 
+    // Assistant output can be steered by prompt-injected draft content, so only
+    // keep inert markup: nothing that loads a URL without the user clicking.
+    const SAFE_HREF = /^(https?:|mailto:|\/(?!\/)|#)/i;
+
+    function sanitizedAssistantFragment(html) {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      const allowedTags = new Set(<%= raw MarkdownProcessor::AllowedTags::AI_CHAT.to_json %>);
+
+      Array.from(template.content.querySelectorAll('*')).forEach((el) => {
+        if (!allowedTags.has(el.localName)) {
+          el.remove();
+          return;
+        }
+        Array.from(el.attributes).forEach((attr) => {
+          if (attr.name !== 'href' || !SAFE_HREF.test(attr.value.trim())) {
+            el.removeAttribute(attr.name);
+          }
+        });
+        if (el.localName === 'a' && el.hasAttribute('href')) {
+          el.setAttribute('rel', 'noopener noreferrer nofollow');
+        }
+      });
+
+      return template.content;
+    }
+
     function appendMessage(role, content, isHtml = false) {
       const msgDiv = document.createElement('div');
       msgDiv.className = `message ${role}`;
       
       if (isHtml) {
-        msgDiv.innerHTML = content;
+        msgDiv.replaceChildren(sanitizedAssistantFragment(content));
       } else {
         msgDiv.innerText = content;
       }
