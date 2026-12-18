@@ -61,6 +61,18 @@ RSpec.describe FastlyConfig::Snippets, type: :service do
           end,
         ),
       )
+      expect(fastly).to have_received(:create).with(
+        Fastly::Snippet,
+        hash_including(
+          name: "Uncacheable responses",
+          content: satisfy do |vcl|
+            vcl.include?('beresp.http.Cache-Control ~ "(private|no-store)"') &&
+              vcl.include?('beresp.http.Surrogate-Control ~ "no-store"') &&
+              vcl.include?("set beresp.ttl = 0s;") &&
+              vcl.include?("set beresp.cacheable = false;")
+          end,
+        ),
+      )
     end
 
     it "replaces table.lookup with its default value when the referenced Fastly dictionary does not exist" do
